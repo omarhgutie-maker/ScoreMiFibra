@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Score Mi Fibra</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="contenedor">
+
+        <h1>Score Mi Fibra</h1>
+
+        <label for="tipoVenta">Tipo de venta</label>
+
+        <select id="tipoVenta">
+            <option value="">Seleccione...</option>
+            <option value="alta">Alta Nueva</option>
+            <option value="porta">Portabilidad</option>
+        </select>
+
+        <label for="distrito">Distrito</label>
+
+        <select id="distrito">
+            <option value="">Seleccione...</option>
+            <option value="smp">San Martín de Porres</option>
+            <option value="ind">Independencia</option>
+            <option value="otro">Otro distrito</option>
+        </select>
+
+        <label for="semaforo">Semáforo</label>
+
+        <select id="semaforo">
+            <option value="">Seleccione...</option>
+            <option value="verde">🟢 Verde</option>
+            <option value="amarillo">🟡 Amarillo</option>
+            <option value="plomo">⚫ Plomo</option>
+            <option value="rojo">🔴 Rojo</option>
+        </select>
+
+        <label for="score">Score</label>
+
+        <input
+            type="number"
+            id="score"
+            placeholder="Ingrese el Score">
+
+        <button id="consultar">
+
+            Consultar instalación
+
+        </button>
+
+        <div id="resultado">
+
+            Aquí aparecerá el resultado de la evaluación.
+
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
