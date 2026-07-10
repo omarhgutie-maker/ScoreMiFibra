@@ -23,13 +23,15 @@ btnConsultar.addEventListener('click', () => {
     const scoreTexto = scoreEl.value.trim();
     const score = scoreTexto === '' ? null : Number(scoreTexto);
 
-    // --- Validaciones generales ---
+    // Validaciones generales
     if (!tipoVenta) {
         return mostrarError('Seleccione el tipo de venta.');
     }
+
     if (tipoVenta === 'alta' && !distrito) {
         return mostrarError('Seleccione el distrito.');
     }
+
     if (!semaforo) {
         return mostrarError('Seleccione el semáforo.');
     }
@@ -47,51 +49,97 @@ btnConsultar.addEventListener('click', () => {
     }
 
     mostrarResultado(resultado);
+
 });
 
 function evaluarVenta(distrito, semaforo, score) {
 
     // San Martín de Porres e Independencia tienen la misma regla
     if (distrito === 'smp' || distrito === 'ind') {
+
         if (semaforo === 'verde') {
-            return { gratis: true };
+            return {
+                gratis: true
+            };
         }
+
         // amarillo, plomo o rojo
-        return { gratis: false, monto: 120, sugerirPorta: true };
+        return {
+            gratis: false,
+            monto: 120,
+            sugerirPorta: true
+        };
+
     }
 
     // Otro distrito
     if (distrito === 'otro') {
+
         if (semaforo === 'verde' || semaforo === 'plomo') {
-            return { gratis: true };
+            return {
+                gratis: true
+            };
         }
+
         if (semaforo === 'amarillo' || semaforo === 'rojo') {
+
             if (score === null) {
-                return { requiereScore: true };
+                return {
+                    requiereScore: true
+                };
             }
+
             return score >= 500
-                ? { gratis: true }
-                : { gratis: false, monto: 120, sugerirPorta: true };
+                ? {
+                    gratis: true,
+                    disclaimer: 'Habilitado para plan de 500 Mbps y 1500 Mbps.'
+                }
+                : {
+                    gratis: false,
+                    monto: 120,
+                    sugerirPorta: true
+                };
+
         }
+
     }
+
 }
 
 function evaluarPortabilidad(semaforo, score) {
 
     if (semaforo === 'verde' || semaforo === 'amarillo' || semaforo === 'plomo') {
-        return { gratis: true, requisitos: '1 recibo' };
+
+        return {
+            gratis: true,
+            requisitos: '1 recibo'
+        };
+
     }
 
     // rojo
     if (score === null) {
-        return { requiereScore: true };
+        return {
+            requiereScore: true
+        };
     }
+
     return score >= 500
-        ? { gratis: true, requisitos: '1 recibo' }
-        : { gratis: false, monto: 60, requisitos: '3 recibos' };
+        ? {
+            gratis: true,
+            requisitos: '1 recibo'
+        }
+        : {
+            gratis: false,
+            monto: 60,
+            requisitos: '3 recibos',
+            disclaimer: 'Habilitado para plan de 500 Mbps, máximo con TV Básica.'
+        };
+
 }
 
 function mostrarResultado(r) {
+
     resultadoEl.classList.remove('error');
 
     let texto = r.gratis
@@ -106,10 +154,17 @@ function mostrarResultado(r) {
         texto += `<br><strong>💡 Busca la Portabilidad.</strong>`;
     }
 
+    if (r.disclaimer) {
+        texto += `<div class="disclaimer">${r.disclaimer}</div>`;
+    }
+
     resultadoEl.innerHTML = texto;
+
 }
 
 function mostrarError(mensaje) {
+
     resultadoEl.classList.add('error');
     resultadoEl.innerHTML = `⚠️ ${mensaje}`;
+
 }

@@ -140,3 +140,21 @@ select:disabled{
     cursor:not-allowed;
 
 }
+
+.disclaimer{
+
+    margin-top:18px;
+
+    padding-top:12px;
+
+    border-top:1px solid #ddd;
+
+    font-size:14px;
+
+    line-height:20px;
+
+    color:#666;
+
+    font-style:italic;
+
+}
