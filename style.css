@@ -145,16 +145,22 @@ select:disabled{
 
     margin-top:18px;
 
-    padding-top:12px;
+    padding-top:15px;
 
     border-top:1px solid #ddd;
 
-    font-size:14px;
+    text-align:left;
 
-    line-height:20px;
+    font-size:14px;
 
     color:#666;
 
-    font-style:italic;
+    line-height:22px;
+
+}
+
+.disclaimer p{
+
+    margin:0 0 12px 0;
 
 }

@@ -5,7 +5,6 @@ const scoreEl     = document.getElementById('score');
 const resultadoEl = document.getElementById('resultado');
 const btnConsultar = document.getElementById('consultar');
 
-// Deshabilita Distrito cuando es Portabilidad, ya que esa tabla no distingue por distrito
 tipoVentaEl.addEventListener('change', () => {
     if (tipoVentaEl.value === 'porta') {
         distritoEl.value = '';
@@ -23,7 +22,6 @@ btnConsultar.addEventListener('click', () => {
     const scoreTexto = scoreEl.value.trim();
     const score = scoreTexto === '' ? null : Number(scoreTexto);
 
-    // Validaciones generales
     if (!tipoVenta) {
         return mostrarError('Seleccione el tipo de venta.');
     }
@@ -52,53 +50,91 @@ btnConsultar.addEventListener('click', () => {
 
 });
 
+function obtenerDisclaimersSemaforo(semaforo){
+
+    const disclaimers = [];
+
+    if(semaforo === "verde"){
+        disclaimers.push("Aprobado para cliente con edad entre 18 y 80 años.");
+    }
+
+    if(semaforo === "amarillo"){
+        disclaimers.push("Aprobado para cliente con edad entre 21 y 70 años.");
+    }
+
+    if(semaforo === "plomo"){
+        disclaimers.push("Aprobado para cliente con edad entre 21 y 70 años.");
+
+        disclaimers.push(`Si el cliente tiene de 18 a 20 años, solicitar:
+        <br>• Carné de estudiante.
+        <br>• Matrícula de estudios.
+        <br>• Boleta de pago laboral.`);
+    }
+
+    return disclaimers;
+
+}
+
 function evaluarVenta(distrito, semaforo, score) {
 
-    // San Martín de Porres e Independencia tienen la misma regla
+    const disclaimers = obtenerDisclaimersSemaforo(semaforo);
+
     if (distrito === 'smp' || distrito === 'ind') {
 
         if (semaforo === 'verde') {
+
             return {
-                gratis: true
+                gratis: true,
+                disclaimers
             };
+
         }
 
-        // amarillo, plomo o rojo
         return {
             gratis: false,
-            monto: 120,
-            sugerirPorta: true
+            monto:120,
+            sugerirPorta:true,
+            disclaimers
         };
 
     }
 
-    // Otro distrito
     if (distrito === 'otro') {
 
         if (semaforo === 'verde' || semaforo === 'plomo') {
+
             return {
-                gratis: true
+                gratis:true,
+                disclaimers
             };
+
         }
 
         if (semaforo === 'amarillo' || semaforo === 'rojo') {
 
             if (score === null) {
                 return {
-                    requiereScore: true
+                    requiereScore:true
                 };
             }
 
-            return score >= 500
-                ? {
-                    gratis: true,
-                    disclaimer: 'Habilitado para plan de 500 Mbps y 1500 Mbps.'
-                }
-                : {
-                    gratis: false,
-                    monto: 120,
-                    sugerirPorta: true
+            if(score >=500){
+
+                disclaimers.push("Habilitado para plan de 500 Mbps y 1500 Mbps.");
+
+                return{
+                    gratis:true,
+                    disclaimers
                 };
+
+            }
+
+            return{
+                gratis:false,
+                monto:120,
+                sugerirPorta:true,
+                disclaimers
+            };
 
         }
 
@@ -108,33 +144,43 @@ function evaluarVenta(distrito, semaforo, score) {
 
 function evaluarPortabilidad(semaforo, score) {
 
+    const disclaimers = obtenerDisclaimersSemaforo(semaforo);
+
     if (semaforo === 'verde' || semaforo === 'amarillo' || semaforo === 'plomo') {
 
         return {
-            gratis: true,
-            requisitos: '1 recibo'
+            gratis:true,
+            requisitos:'1 recibo',
+            disclaimers
         };
 
     }
 
-    // rojo
-    if (score === null) {
-        return {
-            requiereScore: true
+    if(score===null){
+
+        return{
+            requiereScore:true
         };
+
     }
 
-    return score >= 500
-        ? {
-            gratis: true,
-            requisitos: '1 recibo'
-        }
-        : {
-            gratis: false,
-            monto: 60,
-            requisitos: '3 recibos',
-            disclaimer: 'Habilitado para plan de 500 Mbps, máximo con TV Básica.'
+    if(score>=500){
+
+        return{
+            gratis:true,
+            requisitos:'1 recibo'
         };
+
+    }
+
+    disclaimers.push("Habilitado para plan de 500 Mbps, máximo con TV Básica.");
+
+    return{
+        gratis:false,
+        monto:60,
+        requisitos:'3 recibos',
+        disclaimers
+    };
 
 }
 
@@ -146,25 +192,33 @@ function mostrarResultado(r) {
         ? '✅ Instalación GRATIS'
         : `💰 Instalación con costo: S/${r.monto}`;
 
-    if (r.requisitos) {
+    if(r.requisitos){
         texto += `<br><small>Requisito: ${r.requisitos}</small>`;
     }
 
-    if (r.sugerirPorta) {
+    if(r.sugerirPorta){
         texto += `<br><strong>💡 Busca la Portabilidad.</strong>`;
     }
 
-    if (r.disclaimer) {
-        texto += `<div class="disclaimer">${r.disclaimer}</div>`;
+    if(r.disclaimers && r.disclaimers.length){
+
+        texto += `<div class="disclaimer">`;
+
+        r.disclaimers.forEach(d => {
+            texto += `<p>${d}</p>`;
+        });
+
+        texto += `</div>`;
+
     }
 
     resultadoEl.innerHTML = texto;
 
 }
 
-function mostrarError(mensaje) {
+function mostrarError(mensaje){
 
     resultadoEl.classList.add('error');
-    resultadoEl.innerHTML = `⚠️ ${mensaje}`;
+    resultadoEl.innerHTML=`⚠️ ${mensaje}`;
 
 }
